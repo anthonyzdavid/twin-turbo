@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  twin-turbo:
+    image: twin-turbo:llama3.2-3b-baked
+    ports:
+      - target: 8080
+        published: 8080
+        protocol: tcp
+        mode: ingress
+    environment:
+      OLLAMA_MODEL: llama3.2:3b
+      OLLAMA_HOST: 127.0.0.1:11434
+      API_PORT: 8080
+      OLLAMA_NUM_CTX_DEFAULT: 2048
+      MEMORY_DB_PATH: /data/twin-turbo/memory.sqlite3
+    volumes:
+      - twin_turbo_memory:/data
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        order: start-first
+        parallelism: 1
+      resources:
+        reservations:
+          memory: 5G
+        limits:
+          memory: 10G
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
+volumes:
+  twin_turbo_memory:

@@ -1,0 +1,19 @@
+services:
+  twin-turbo:
+    build: .
+    image: twin-turbo:latest
+    ports:
+      - "8080:8080"
+    environment:
+      OLLAMA_MODEL: llama3.2:3b
+      OLLAMA_HOST: 127.0.0.1:11434
+      API_PORT: 8080
+      OLLAMA_NUM_CTX_DEFAULT: 2048
+      MEMORY_DB_PATH: /data/twin-turbo/memory.sqlite3
+    volumes:
+      - twin_turbo_ollama:/root/.ollama
+      - twin_turbo_memory:/data
+
+volumes:
+  twin_turbo_ollama:
+  twin_turbo_memory:
